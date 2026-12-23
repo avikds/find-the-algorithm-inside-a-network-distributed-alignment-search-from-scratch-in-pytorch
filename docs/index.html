@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find the Algorithm Inside a Network: Causal Abstraction and Distributed Alignment Search from Scratch in PyTorch — Built on Deep-ML</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-alt: #27272a;
+      --border: #27272a;
+      --text: #fafafa;
+      --text-muted: #a1a1a6;
+      --accent: #fafafa;
+    }
+  }
+  :root {
+    --bg: #ffffff;
+    --surface: #fafafa;
+    --surface-alt: #f4f4f5;
+    --border: #e4e4e7;
+    --text: #18181b;
+    --text-muted: #71717a;
+    --accent: #18181b;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  .theme-toggle {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 100;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .theme-toggle:hover {
+    border-color: var(--text);
+  }
+  .theme-toggle svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--text);
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.05"/></svg>');
+    opacity: 0.3;
+    animation: drift 20s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(10px, -10px); }
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    animation: fadeInUp 0.8s ease-out;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero h1 {
+    font-family: var(--mono);
+    font-size: 48px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 96px 24px; }
+
+  .section {
+    scroll-margin-top: 100px;
+    animation: fadeIn 0.6s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .section-title {
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 32px;
+    font-weight: 600;
+  }
+  .input-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 64px;
+  }
+  .output-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 96px;
+    min-height: 100px;
+  }
+
+  .how-section { margin-bottom: 96px; }
+  .part-reveal {
+    margin-bottom: 48px;
+    animation: slideInLeft 0.6s ease-out;
+  }
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .part-title {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 16px;
+    color: var(--text);
+  }
+  .part-description {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+  .diagram-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+  }
+  .diagram-container svg {
+    max-width: 100%;
+    height: auto;
+    color: var(--text);
+  }
+
+  .footer {
+    text-align: center;
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .footer a {
+    color: var(--text);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <h1>Find the Algorithm Inside a Network: Causal Abstraction and Distributed Alignment Search from Scratch in PyTorch</h1>
+    </div>
+  </section>
+
+  <div class="wrap">
+    
+
+    <section class="section how-section" id="how-section">
+      <h2 class="section-title">How it was built</h2>
+      
+            <div class="part-reveal" style="opacity: 1">
+              <h3 class="part-title">Part 1: An Algorithm as a Causal Model</h3>
+              <p class="part-description">The task and the claim to be tested. A card game whose answer is computed in two stages: two duel outcomes, then a lookup in a payout table. You write the algorithm as a causal model whose intermediate variables can be forced to a value (a hard intervention) or set to the value they take on a second input (an interchange intervention), and you build the base and source pairs, with their counterfactual labels, that every later experiment is scored on.</p>
+              
+            </div>
+          
+            <div class="part-reveal" style="opacity: 1">
+              <h3 class="part-title">Part 2: A Network That Solves the Task</h3>
+              <p class="part-description">The network whose insides the rest of the project examines. Every card is given to it as a vector of random numbers, so neither a card&#39;s strength nor a duel&#39;s outcome sits on any input coordinate. A small MLP with a 12-number hidden vector in its middle is trained on 3,000 of the 6,561 inputs and answers the other 3,561 correctly. Nothing in its training mentions the two duel outcomes.</p>
+              
+            </div>
+          
+            <div class="part-reveal" style="opacity: 1">
+              <h3 class="part-title">Part 3: Interchange Interventions on Neurons</h3>
+              <p class="part-description">The first attempt to find the duel outcomes inside the network: copy single coordinates of the hidden vector from the source run into the base run and measure how often the network&#39;s new answer equals the counterfactual label. You write the patch and the accuracy, then a search for the best set of coordinates for each variable. The search gives the score that the last part has to beat.</p>
+              
+            </div>
+          
+            <div class="part-reveal" style="opacity: 1">
+              <h3 class="part-title">Part 4: Distributed Alignment Search and a Control</h3>
+              <p class="part-description">The variables are looked for in directions of the hidden vector instead of on its coordinates. You write an orthogonal rotation as the matrix exponential of a skew-symmetric matrix, the interchange intervention on rotated coordinates, and the training loop of distributed alignment search (Geiger et al., 2023), which learns the rotation with the network frozen. Then you write a rival algorithm that gives the same answer on every input with other intermediate variables, and run the whole search for both: the method is only worth trusting if it scores high for one and low for the other.</p>
+              
+            </div>
+          
+    </section>
+
+    <footer class="footer">
+      <p>Built by <strong>@avikds</strong> on <a href="https://deep-ml.com" target="_blank">Deep-ML</a></p>
+    </footer>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.style.colorScheme === 'dark';
+      html.style.colorScheme = isDark ? 'light' : 'dark';
+      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+    }
+    function initTheme() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved === 'dark' || (saved === null && prefersDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    }
+    initTheme();
+    window.scrollToOutput = function() {
+      const output = document.getElementById('output-section');
+      output?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  </script>
+</body>
+</html>
