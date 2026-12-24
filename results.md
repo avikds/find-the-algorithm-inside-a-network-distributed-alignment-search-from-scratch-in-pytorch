@@ -6,7 +6,7 @@
     Rival: P = (U + V) mod 3, Q = (U - V) mod 3, prize from P and Q. Same prize on 6561 of 6561 inputs.
 
 [2] Network: 32 -> 48 -> 12 -> 48 -> 3, 2,943 parameters. Each card is a vector of 8 random numbers.
-    1400 AdamW steps (2.0s): loss 1.118 -> 0.0006. Accuracy on the held-out inputs: 1.000.
+    1400 AdamW steps (3.5s): loss 1.118 -> 0.0006. Accuracy on the held-out inputs: 1.000.
 
 [3] Interchange intervention accuracy for U and V on pairs of held-out inputs (2000 pairs per cell).
     random: any base and source. isolated: only the target variable differs and the prize must change.
@@ -21,10 +21,10 @@
       2 rotated coordinates, after the search   1.000  1.000    1.000  1.000    1.000  1.000
     Raw coordinates were chosen by greedy search on 2000 pairs of training inputs per variable: [6, 10] and [3, 8];
     without a size limit [0, 1, 2, 5, 6, 9, 10] and [3, 4, 7, 8, 11].
-    The rotation was trained for 300 Adam steps with the network frozen (0.3s): loss 7.25 -> 0.004.
+    The rotation was trained for 300 Adam steps with the network frozen (0.7s): loss 7.25 -> 0.004.
     Largest entry of R R^T - I: 2.8e-15. Largest change of a network weight during the searches: 0.0e+00.
 
-[4] Control: the same search for the rival algorithm (300 steps, 0.3s), scored on pairs labelled by the rival.
+[4] Control: the same search for the rival algorithm (300 steps, 0.7s), scored on pairs labelled by the rival.
                                                    random         isolated       contested  
                                                   P      Q        P      Q        P      Q  
       do nothing                                0.477  0.717    0.000  0.000    0.000  0.000
@@ -45,5 +45,5 @@
     sum and difference. The claim is about this network, this layer and these pairs. Another seed gives
     another network: change SEED and read the table again before trusting any single number.
 
-[done in 3s]
+[done in 5s]
 ```
